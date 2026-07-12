@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة التحكم - مستر ياسر الشرع</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="app-shell">
+
+  <!-- الشريط الجانبي -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">مستر ياسر الشرع</div>
+      <div>
+        <div class="name">المرحله الثانويه في الكيمياء</div>
+        <div class="role">نظام حجز </div>
+      </div>
+    </div>
+
+    <button class="nav-item active" data-section="overview"><span class="ic"></span> نظرة عامة</button>
+    <button class="nav-item" data-section="groups"><span class="ic">👥</span> المجموعات</button>
+    <button class="nav-item" data-section="students"><span class="ic">🎓</span> الطلاب</button>
+    <button class="nav-item" data-section="export"><span class="ic">📁</span> التصدير</button>
+
+    <div class="sidebar-footer">
+      <button class="nav-item" id="logoutBtn"><span class="ic">🚪</span> تسجيل الخروج</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="mobile-topbar">
+      <button class="mobile-nav-toggle" id="navToggle">☰</button>
+      <span class="name">لوحة تحكم الحجز</span>
+      <span style="width:38px"></span>
+    </div>
+
+    <!-- ============ نظرة عامة ============ -->
+    <section class="section active" id="section-overview">
+      <div class="topbar">
+        <div>
+          <h1>نظرة عامة</h1>
+          <p>ملخص سريع لحالة الحجز والطلاب</p>
+        </div>
+        <button class="btn btn-gold" id="refreshStatsBtn">↻ تحديث</button>
+      </div>
+
+      <div class="stats-grid" id="statsGrid">
+        <div class="card stat-card">
+          <div class="stat-icon" style="background:var(--navy-pale);color:var(--navy)">🎓</div>
+          <div class="stat-label">إجمالي الطلاب</div>
+          <div class="stat-value" id="statTotal">—</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-icon" style="background:#EAF3FF;color:#2563EB">👦</div>
+          <div class="stat-label">عدد الشباب</div>
+          <div class="stat-value" id="statMale">—</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-icon" style="background:#FDECF5;color:#C2185B">👧</div>
+          <div class="stat-label">عدد الطالبات</div>
+          <div class="stat-value" id="statFemale">—</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-icon" style="background:var(--success-bg);color:var(--success)">💺</div>
+          <div class="stat-label">المقاعد المتاحة</div>
+          <div class="stat-value" id="statSeats">—</div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:22px;">
+        <h3 style="margin:0 0 6px;color:var(--navy);">تصدير سريع</h3>
+        <p style="color:var(--text-muted);font-size:13.5px;margin:0 0 16px;">نزّل بيانات كل المجموعات كملف اكسل بضغطة واحدة.</p>
+        <button class="btn btn-teal" id="quickExportBtn">⬇ تحميل ملف اكسل لكل المجموعات</button>
+      </div>
+    </section>
+
+    <!-- ============ المجموعات ============ -->
+    <section class="section" id="section-groups">
+      <div class="topbar">
+        <div>
+          <h1>المجموعات</h1>
+          <p>إدارة مجموعات الحصص، السعة، والحالة</p>
+        </div>
+        <button class="btn btn-primary" id="addGroupBtn">+ إضافة مجموعة</button>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" class="input" id="groupSearchInput" placeholder="ابحث باسم المجموعة...">
+      </div>
+
+      <div class="card table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>اسم المجموعة</th>
+              <th>الأيام والوقت</th>
+              <th>الشباب</th>
+              <th>الطالبات</th>
+              <th>الحالة</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="groupsTableBody">
+            <tr class="empty-row"><td colspan="6">جارِ التحميل...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ الطلاب ============ -->
+    <section class="section" id="section-students">
+      <div class="topbar">
+        <div>
+          <h1>الطلاب</h1>
+          <p>ابحث عن طالب أو مجموعة، وعدّل أو احذف بياناته</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <select class="input" id="studentGroupFilter" style="max-width:220px;">
+          <option value="">كل المجموعات</option>
+        </select>
+        <input type="text" class="input" id="studentNameFilter" placeholder="ابحث بالاسم...">
+        <input type="text" class="input" id="studentPhoneFilter" placeholder="ابحث برقم الهاتف...">
+        <button class="btn btn-primary" id="studentSearchBtn">بحث</button>
+        <div class="spacer"></div>
+        <span class="badge badge-muted" id="studentCountBadge">0 طالب</span>
+      </div>
+
+      <div class="card table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>الاسم</th>
+              <th>الهاتف</th>
+              <th>هاتف ولي الأمر</th>
+              <th>البريد الإلكتروني</th>
+              <th>النوع</th>
+              <th>المجموعة</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="studentsTableBody">
+            <tr class="empty-row"><td colspan="7">جارِ التحميل...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination">
+        <button class="btn btn-outline btn-sm" id="prevPageBtn">السابق</button>
+        <span id="pageIndicator">صفحة 1</span>
+        <button class="btn btn-outline btn-sm" id="nextPageBtn">التالي</button>
+      </div>
+    </section>
+
+    <!-- ============ التصدير ============ -->
+    <section class="section" id="section-export">
+      <div class="topbar">
+        <div>
+          <h1>التصدير</h1>
+          <p>تحميل بيانات المجموعات كملفات اكسل</p>
+        </div>
+      </div>
+
+      <div class="card" style="padding:22px;margin-bottom:18px;">
+        <h3 style="margin:0 0 6px;color:var(--navy);">كل المجموعات</h3>
+        <p style="color:var(--text-muted);font-size:13.5px;margin:0 0 16px;">ملف واحد يحتوي على جميع المجموعات وبيانات الطلاب المسجلين بها.</p>
+        <button class="btn btn-teal" id="exportAllBtn">⬇ تحميل ملف اكسل</button>
+      </div>
+
+      <div class="card" style="padding:22px;">
+        <h3 style="margin:0 0 14px;color:var(--navy);">مجموعة محددة</h3>
+        <div class="toolbar" style="margin-bottom:0;">
+          <select class="input" id="exportGroupSelect" style="max-width:260px;">
+            <option value="">اختر مجموعة...</option>
+          </select>
+          <button class="btn btn-gold" id="exportSingleBtn">⬇ تحميل ملف هذه المجموعة</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Modal: إضافة/تعديل مجموعة -->
+<div class="modal-overlay" id="groupModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="groupModalTitle">إضافة مجموعة جديدة</h3>
+      <button class="modal-close" data-close-modal="groupModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-msg" id="groupFormMsg"></div>
+      <form id="groupForm">
+        <input type="hidden" id="groupId">
+        <div class="field">
+          <label class="field-label">اسم المجموعة</label>
+          <input class="input" type="text" id="groupName" required>
+        </div>
+        <div class="field">
+          <label class="field-label">الوصف</label>
+          <input class="input" type="text" id="groupDescription">
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label class="field-label">الأيام</label>
+            <input class="input" type="text" id="groupDays" placeholder="مثال: سبت-ثلاثاء" required>
+          </div>
+          <div class="field">
+            <label class="field-label">الوقت</label>
+            <input class="input" type="text" id="groupTime" placeholder="مثال: 10:30" required>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label class="field-label">سعة الشباب</label>
+            <input class="input" type="number" min="0" id="groupMaleCapacity" required>
+          </div>
+          <div class="field">
+            <label class="field-label">سعة الطالبات</label>
+            <input class="input" type="number" min="0" id="groupFemaleCapacity" required>
+          </div>
+        </div>
+        <div class="field" style="display:flex;align-items:center;gap:8px;">
+          <input type="checkbox" id="groupRegEnabled" checked style="width:17px;height:17px;">
+          <label class="field-label" style="margin:0;" for="groupRegEnabled">التسجيل مفعّل لهذه المجموعة</label>
+        </div>
+      </form>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" data-close-modal="groupModal">إلغاء</button>
+      <button class="btn btn-primary" id="groupSaveBtn">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: تعديل طالب -->
+<div class="modal-overlay" id="studentModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>تعديل بيانات الطالب</h3>
+      <button class="modal-close" data-close-modal="studentModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-msg" id="studentFormMsg"></div>
+      <form id="studentForm">
+        <input type="hidden" id="studentId">
+        <div class="field">
+          <label class="field-label">الاسم الكامل</label>
+          <input class="input" type="text" id="studentFullName" required>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label class="field-label">هاتف الطالب</label>
+            <input class="input" type="text" id="studentPhone" required>
+          </div>
+          <div class="field">
+            <label class="field-label">هاتف ولي الأمر</label>
+            <input class="input" type="text" id="studentParentPhone" required>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label">البريد الإلكتروني</label>
+          <input class="input" type="email" id="studentEmail" required>
+        </div>
+        <div class="field">
+          <label class="field-label">المجموعة</label>
+          <select class="input" id="studentGroupId" required></select>
+        </div>
+      </form>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" data-close-modal="studentModal">إلغاء</button>
+      <button class="btn btn-primary" id="studentSaveBtn">حفظ التعديل</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: تأكيد الحذف -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-head">
+      <h3 id="confirmTitle">تأكيد الحذف</h3>
+      <button class="modal-close" data-close-modal="confirmModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMessage" style="margin:0;color:var(--text);font-size:14.5px;"></p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" data-close-modal="confirmModal">إلغاء</button>
+      <button class="btn btn-danger" id="confirmActionBtn">حذف</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/api.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>
