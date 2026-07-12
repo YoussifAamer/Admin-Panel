@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تسجيل الدخول - لوحة تحكم الأستاذ ياسر الشرع</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">مستر ياسر الشرع</div>
+    <h1 class="login-title">لوحة تحكم الحجز</h1>
+    <p class="login-sub">الأستاذ ياسر الشرع &middot; تسجيل دخول الإدارة</p>
+
+    <div class="login-error" id="loginError"></div>
+
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <label class="field-label" for="username">اسم المستخدم</label>
+        <input class="input" type="text" id="username" name="username" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label class="field-label" for="password">كلمة المرور</label>
+        <input class="input" type="password" id="password" name="password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn btn-primary login-submit" id="loginBtn">
+        <span id="loginBtnText">تسجيل الدخول</span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  redirectIfLoggedIn();
+
+  const form = document.getElementById('loginForm');
+  const errorBox = document.getElementById('loginError');
+  const btn = document.getElementById('loginBtn');
+  const btnText = document.getElementById('loginBtnText');
+
+  function showError(msg) {
+    errorBox.textContent = msg;
+    errorBox.classList.add('show');
+  }
+
+  function setLoading(isLoading) {
+    btn.disabled = isLoading;
+    btnText.innerHTML = isLoading ? '<span class="spinner"></span>' : 'تسجيل الدخول';
+  }
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    errorBox.classList.remove('show');
+
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+
+    if (!username || !password) {
+      showError('من فضلك أدخل اسم المستخدم وكلمة المرور.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/login`, {
+        method: 'POST',
+        headers: { 'Accept': 'text/plain', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+
+      if (!response.ok) {
+        if (response.status === 401 || response.status === 400) {
+          showError('اسم المستخدم أو كلمة المرور غير صحيحة.');
+        } else {
+          showError('تعذر تسجيل الدخول، حاول مرة أخرى.');
+        }
+        setLoading(false);
+        return;
+      }
+
+      const data = await response.json();
+      saveSession(data.token, data.username || username, data.expiresAtUtc);
+      window.location.href = 'dashboard.html';
+    } catch (err) {
+      showError('تعذر الاتصال بالسيرفر، تحقق من الإنترنت.');
+      setLoading(false);
+    }
+  });
+</script>
+</body>
+</html>
